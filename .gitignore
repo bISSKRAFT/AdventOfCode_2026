@@ -1,0 +1,4 @@
+inputs/day*.txt
+!inputs/day*.sample.txt
+
+.DS_Store
