@@ -13,8 +13,9 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	fmt.Println("Part 1:", part1(strings.Join(input, "")))
-	fmt.Println("Part 2:", part2(strings.Join(input, "")))
+	i := strings.Join(input, "")
+	fmt.Println("Part 1:", part1(i))
+	fmt.Println("Part 2:", part2(i))
 }
 
 const (
