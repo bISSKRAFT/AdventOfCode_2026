@@ -28,3 +28,7 @@ func Read[T any](path string, delimiter string, parser func(string) (T, error)) 
 func DayPath(day int8) {
 	fmt.Errorf("Not implemented!")
 }
+
+func Identity(s string) (string, error) {
+	return s, nil
+}
