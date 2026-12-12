@@ -17,29 +17,33 @@ func main() {
 }
 
 func part1(input []string) int {
-	// H := len(input)
+	// declare constants
 	counter := 0
-	W := len(input[0])
-	hits := make([]int, 0, W)
+	W := len(input[0]) // 141x141 grid
+	H := len(input)
+	active := make([]int, W) // accending sorted buffer
+
 	for row_i, row := range input {
-		hits = hits[:0]
-		for j, col := range row {
-			if col == '#' {
-				hits = append(hits, j)
+		// prefix buffer
+		// active = active[:0] // TODO: make safe
+		head := 0
+		tail := 0
+		for right := 0; right < W; right++ {
+			if row[right] != '#' {
+				continue
 			}
-		}
-		if len(hits) == 0 {
-			continue
-		}
-		// invoke finding algorithm here
-		pairs := findPairs(row, hits)
-		if pairs == nil {
-			continue
-		}
-		for _, pair := range pairs {
-			if isSquare(input, pair, row_i) {
-				counter++
+			// Pruning - retire stale lefts
+			for tail-head > 0 && right-active[head] > H-1-row_i {
+				// active = active[1:]
+				head++
 			}
+			for _, l := range active[head:tail] {
+				if isSquare(input, pair{l, right}, row_i) {
+					counter++
+				}
+			}
+			active[tail] = right
+			tail++
 		}
 
 	}
@@ -47,24 +51,6 @@ func part1(input []string) int {
 }
 
 type pair struct{ left, right int }
-
-func findPairs(row string, hits []int) []pair {
-	// TODO: rewalks the row with hits - optimize
-	var pairs []pair
-	if len(row) == 0 {
-		return pairs
-	}
-
-	for _, hit := range hits {
-		for j := hit + 1; j < len(row); j++ {
-			if row[j] != '#' {
-				continue
-			}
-			pairs = append(pairs, pair{hit, j})
-		}
-	}
-	return pairs
-}
 
 func isSquare(input []string, p pair, crtRow int) bool {
 	s := p.right - p.left
