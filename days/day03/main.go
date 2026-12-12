@@ -24,8 +24,7 @@ func part1(input []string) int {
 	active := make([]int, W) // accending sorted buffer
 
 	for row_i, row := range input {
-		// prefix buffer
-		// active = active[:0] // TODO: make safe
+		// index cursor for safe accessing
 		head := 0
 		tail := 0
 		for right := 0; right < W; right++ {
@@ -34,11 +33,10 @@ func part1(input []string) int {
 			}
 			// Pruning - retire stale lefts
 			for tail-head > 0 && right-active[head] > H-1-row_i {
-				// active = active[1:]
 				head++
 			}
-			for _, l := range active[head:tail] {
-				if isSquare(input, pair{l, right}, row_i) {
+			for _, left := range active[head:tail] {
+				if isSquare(input, pair{left, right}, row_i) {
 					counter++
 				}
 			}
