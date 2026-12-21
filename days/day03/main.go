@@ -7,20 +7,25 @@ import (
 	parser "aoc2026/internal/input"
 )
 
+var (
+	W int
+	H int
+)
+
 func main() {
 	input, err := parser.Read("inputs/day03.txt", "\n", parser.Identity)
 	if err != nil {
 		log.Fatal(err)
 	}
-	fmt.Println("Part 1:", part1(input))
-	// fmt.Println("Part 2:", part2(input))
+	W = len(input[0])
+	H = len(input)
+	// fmt.Println("Part 1:", part1(input))
+	fmt.Println("Part 2:", part2(input))
 }
 
 func part1(input []string) int {
 	// declare constants
 	counter := 0
-	W := len(input[0]) // 141x141 grid
-	H := len(input)
 	active := make([]int, W) // accending sorted buffer
 
 	for row_i, row := range input {
@@ -48,18 +53,65 @@ func part1(input []string) int {
 	return counter
 }
 
-type pair struct{ left, right int }
-
-func isSquare(input []string, p pair, crtRow int) bool {
-	s := p.right - p.left
-	if s <= 0 || crtRow+s >= len(input) {
-		return false
-	}
-
-	bottom := input[crtRow+s]
-	return bottom[p.left] == '#' && bottom[p.right] == '#'
+func part2(input []string) int {
+	candidates := buildCandidateList(input)
+	return diagonalAlgo(input, candidates)
 }
 
-func part2(input []string) int {
-	return 0
+func buildCandidateList(input []string) []point {
+	candidates := make([]point, 0)
+
+	for row, val := range input {
+		for col, val := range val {
+			if val == '#' {
+				candidates = append(candidates, point{row, col})
+			}
+		}
+	}
+	return candidates
+}
+
+func diagonalAlgo(input []string, cand []point) int {
+	// treat two points as diagonal of a square
+	// check: the diagonals are 90 deg in a square
+	counter := 0
+	canLen := len(cand)
+	for i := 0; i < canLen; i++ {
+		for j := i + 1; j < canLen; j++ {
+			// derive the other corners
+			rA := (cand[i].row + cand[j].row) - (cand[j].col - cand[i].col)
+			if rA%2 != 0 {
+				continue
+			}
+			rA = rA / 2
+			cA := (cand[i].col + cand[j].col) + (cand[j].row - cand[i].row)
+			if cA%2 != 0 {
+				continue
+			}
+			cA = cA / 2
+
+			if 0 > rA || rA >= H || 0 > cA || cA >= W {
+				continue
+			}
+			rB := (cand[i].row + cand[j].row) + (cand[j].col - cand[i].col)
+			if rB%2 != 0 {
+				continue
+			}
+			rB = rB / 2
+			cB := (cand[i].col + cand[j].col) - (cand[j].row - cand[i].row)
+			if cB%2 != 0 {
+				continue
+			}
+			cB = cB / 2
+			if 0 > rB || rB >= H || 0 > cB || cB >= W {
+				continue
+			}
+			if input[rA][cA] != '#' || input[rB][cB] != '#' {
+				continue
+			}
+			counter++
+
+		}
+	}
+	return counter / 2
 }
