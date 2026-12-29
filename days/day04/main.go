@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"log"
+	"strings"
 
 	parser "aoc2026/internal/input"
 )
@@ -13,7 +14,16 @@ func main() {
 		log.Fatal(err)
 	}
 	fmt.Println("Part 1:", part1(input))
-	// fmt.Println(part1([]string{"?rv"}))
+	fmt.Println("Part 2:", part2(strings.Join(input, "")))
+}
+
+func part2(input string) int {
+	for k := 1; k <= len(input); k++ {
+		if isValidK(input, k) {
+			return k
+		}
+	}
+	return 0
 }
 
 func part1(input []string) int {
