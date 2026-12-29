@@ -29,18 +29,20 @@ func part1(input []string) int {
 	return count
 }
 
+// checks each i+k barcode position if the byte differs (false)
+// or is equal (true)
 func isValidK(barcode string, k int) bool {
-	slots := make([]byte, k)
-	for i := 0; i < len(barcode); i++ {
-		if barcode[i] == '?' {
-			continue
+	for start := 0; start < k; start++ {
+		seen := byte(0) // reset
+		for i := start; i < len(barcode); i += k {
+			if barcode[i] == '?' {
+				continue
+			}
+			if seen != 0 && seen != barcode[i] {
+				return false
+			}
+			seen = barcode[i]
 		}
-		slot := i % k
-		// 0 is sentinel value
-		if slots[slot] != 0 && slots[slot] != barcode[i] {
-			return false
-		}
-		slots[slot] = barcode[i]
 	}
 	return true
 }
